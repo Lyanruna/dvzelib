@@ -6,16 +6,17 @@ import io.github.lyanruna.dvzelib.common.validation.Checks;
 
 import java.util.*;
 
-public class DvzelibRegistry<T> implements Registry<T> {
+public class DefaultRegistry<T> implements Registry<T> {
 
+    private final Map<Key, T> data = new LinkedHashMap<>();
     private boolean frozen = false;
-    private Map<Key, T> data = new HashMap<>();
 
     @Override
     public void register(Key key, T value) {
         Objects.requireNonNull(key);
         Objects.requireNonNull(value);
         Checks.state(!frozen, "The registry is frozen");
+        Checks.argument(!data.containsKey(key), "Duplicate key: " + key);
         data.put(key, value);
     }
 
@@ -23,15 +24,13 @@ public class DvzelibRegistry<T> implements Registry<T> {
     public Optional<T> unregister(Key key) {
         Objects.requireNonNull(key);
         Checks.state(!frozen, "The registry is frozen");
-        Checks.state(data.containsKey(key), "The key doesn't exist in the data");
-        return Optional.empty();
+        return Optional.ofNullable(data.remove(key));
     }
 
     @Override
     public Optional<T> get(Key key) {
         Objects.requireNonNull(key);
-        if (data.containsKey(key)) return Optional.of(data.get(key));
-        return Optional.empty();
+        return Optional.ofNullable(data.get(key));
     }
 
     @Override
@@ -42,12 +41,12 @@ public class DvzelibRegistry<T> implements Registry<T> {
 
     @Override
     public Set<Key> keys() {
-        return data.keySet();
+        return Collections.unmodifiableSet(data.keySet());
     }
 
     @Override
     public Collection<T> values() {
-        return data.values();
+        return Collections.unmodifiableCollection(data.values());
     }
 
     @Override

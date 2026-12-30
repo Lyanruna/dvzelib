@@ -15,8 +15,8 @@ public record Key(String namespace, String value) {
         Objects.requireNonNull(namespace);
         Objects.requireNonNull(value);
 
-        Checks.argument(NAMESPACE_PATTERN.matcher(namespace).matches(), "Invalid namespace");
-        Checks.argument(VALUE_PATTERN.matcher(value).matches(), "Invalid value");
+        Checks.argument(NAMESPACE_PATTERN.matcher(namespace).matches(), "Invalid namespace:" + namespace);
+        Checks.argument(VALUE_PATTERN.matcher(value).matches(), "Invalid value: " + value);
     }
 
     public static Key of(String namespace, String value) {
