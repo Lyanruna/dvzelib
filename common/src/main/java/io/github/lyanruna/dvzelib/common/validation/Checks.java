@@ -13,7 +13,9 @@ public final class Checks {
     }
 
     public static void argument(boolean condition, Supplier<String> message) {
-        argument(condition, message.get());
+        if (!condition) {
+            throw new IllegalArgumentException(message.get());
+        }
     }
 
     public static void state(boolean condition, String message) {
@@ -23,12 +25,14 @@ public final class Checks {
     }
 
     public static void state(boolean condition, Supplier<String> message) {
-        state(condition, message.get());
+        if (!condition) {
+            throw new IllegalStateException(message.get());
+        }
     }
 
-    public static void check(boolean condition, Supplier<? extends RuntimeException> exceptionSupplier) {
+    public static void check(boolean condition, Supplier<? extends RuntimeException> exception) {
         if (!condition) {
-            throw exceptionSupplier.get();
+            throw exception.get();
         }
     }
 
