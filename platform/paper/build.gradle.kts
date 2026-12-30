@@ -11,6 +11,6 @@ dependencies {
     implementation(project(":core"))
 
     compileOnlyApi(
-        "io.papermc.paper:paper-api:26.4.1.build.+"
+        "io.papermc.paper:paper-api:26.3.build.+"
     )
 }
