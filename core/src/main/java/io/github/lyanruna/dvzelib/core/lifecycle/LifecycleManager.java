@@ -1,6 +1,7 @@
 package io.github.lyanruna.dvzelib.core.lifecycle;
 
 import io.github.lyanruna.dvzelib.api.lifecycle.Lifecycle;
+import io.github.lyanruna.dvzelib.common.resource.ResourceScope;
 import io.github.lyanruna.dvzelib.common.validation.Checks;
 
 import java.util.ArrayList;
@@ -18,20 +19,33 @@ public final class LifecycleManager implements AutoCloseable {
     }
 
     private final List<Lifecycle> lifecycles = new ArrayList<>();
+    private final ResourceScope scope = new ResourceScope();
+
     private State state = State.NEW;
 
     public void register(Lifecycle lifecycle) {
         Objects.requireNonNull(lifecycle);
-        Checks.state(state == State.NEW, "Cannot register a lifecycle to lifecycle manager after it has tried to enabling or closing itself");
+        Checks.state(state == State.NEW, "Lifecycle registration is only allowed in the NEW state");
         lifecycles.add(lifecycle);
+        scope.own(lifecycle);
     }
 
     public void enable() {
-        Checks.state(state == State.NEW, "Cannot enable lifecycle manager after it has tried to enabling or closing itself");
+        Checks.state(state == State.NEW, "Lifecycle enabling is only allowed in the NEW state");
         state = State.ENABLING;
 
         for (Lifecycle lifecycle : lifecycles) {
-            lifecycle.enable();
+            try {
+                lifecycle.enable();
+            } catch (RuntimeException exception) {
+                try {
+                    scope.close();
+                } catch (RuntimeException cleanupFailure) {
+                    exception.addSuppressed(cleanupFailure);
+                }
+
+                throw exception;
+            }
         }
 
         state = State.ENABLED;
@@ -45,10 +59,9 @@ public final class LifecycleManager implements AutoCloseable {
     public void close() {
         Checks.state(state != State.ENABLING, "Cannot close lifecycle manager when it is trying to enable itself");
         if (state == State.CLOSING || state == State.CLOSED) return;
-
-        for (Lifecycle lifecycle : lifecycles.reversed()) {
-            lifecycle.disable();
-        }
+        state = State.CLOSING;
+        scope.close();
+        state = State.CLOSED;
     }
 
 }
