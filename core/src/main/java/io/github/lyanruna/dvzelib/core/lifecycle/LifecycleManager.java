@@ -27,28 +27,28 @@ public final class LifecycleManager implements AutoCloseable {
         Objects.requireNonNull(lifecycle);
         Checks.state(state == State.NEW, "Lifecycle registration is only allowed in the NEW state");
         lifecycles.add(lifecycle);
-        scope.own(lifecycle);
     }
 
     public void enable() {
         Checks.state(state == State.NEW, "Lifecycle enabling is only allowed in the NEW state");
         state = State.ENABLING;
 
-        for (Lifecycle lifecycle : lifecycles) {
-            try {
+        try {
+            for (Lifecycle lifecycle : lifecycles) {
+                scope.own(lifecycle);
                 lifecycle.enable();
-            } catch (RuntimeException exception) {
-                try {
-                    scope.close();
-                } catch (RuntimeException cleanupFailure) {
-                    exception.addSuppressed(cleanupFailure);
-                }
-
-                throw exception;
             }
-        }
+        } catch (RuntimeException exception) {
+            try {
+                scope.close();
+            } catch (RuntimeException cleanupFailure) {
+                exception.addSuppressed(cleanupFailure);
+            }
 
-        state = State.ENABLED;
+            throw exception;
+        } finally {
+            state = State.ENABLED;
+        }
     }
 
     public boolean isEnabled() {
@@ -60,8 +60,12 @@ public final class LifecycleManager implements AutoCloseable {
         Checks.state(state != State.ENABLING, "Cannot close lifecycle manager when it is trying to enable itself");
         if (state == State.CLOSING || state == State.CLOSED) return;
         state = State.CLOSING;
-        scope.close();
-        state = State.CLOSED;
+
+        try {
+            scope.close();
+        } finally {
+            state = State.CLOSED;
+        }
     }
 
 }
