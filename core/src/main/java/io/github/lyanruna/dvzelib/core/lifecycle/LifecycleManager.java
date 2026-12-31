@@ -38,16 +38,16 @@ public final class LifecycleManager implements AutoCloseable {
                 scope.own(lifecycle);
                 lifecycle.enable();
             }
+
+            state = State.ENABLED;
         } catch (RuntimeException exception) {
             try {
-                scope.close();
+                cleanup();
             } catch (RuntimeException cleanupFailure) {
                 exception.addSuppressed(cleanupFailure);
             }
 
             throw exception;
-        } finally {
-            state = State.ENABLED;
         }
     }
 
@@ -55,10 +55,7 @@ public final class LifecycleManager implements AutoCloseable {
         return state == State.ENABLED;
     }
 
-    @Override
-    public void close() {
-        Checks.state(state != State.ENABLING, "Cannot close lifecycle manager when it is trying to enable itself");
-        if (state == State.CLOSING || state == State.CLOSED) return;
+    private void cleanup() {
         state = State.CLOSING;
 
         try {
@@ -66,6 +63,13 @@ public final class LifecycleManager implements AutoCloseable {
         } finally {
             state = State.CLOSED;
         }
+    }
+
+    @Override
+    public void close() {
+        Checks.state(state != State.ENABLING, "Cannot close lifecycle manager when it is trying to enable itself");
+        if (state == State.CLOSING || state == State.CLOSED) return;
+        cleanup();
     }
 
 }
