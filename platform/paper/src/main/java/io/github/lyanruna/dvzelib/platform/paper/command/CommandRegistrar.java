@@ -26,23 +26,22 @@ public class CommandRegistrar {
         Objects.requireNonNull(command);
 
         commandRegistry.register(Key.of(namespace, "command/" + command.name()), command);
-
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(command.name());
-        command.build(root);
-        buildHelp(command, root);
-
         plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            event.registrar().register(root.build());
+            LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(command.name());
+            command.build(root);
+            buildHelp(command, root);
+
+            event.registrar().register(root.build(), command.description());
         });
     }
 
     private void buildHelp(Command command, LiteralArgumentBuilder<CommandSourceStack> root) {
         Objects.requireNonNull(root);
-        root.then(Commands.literal("help"))
+        root.then(Commands.literal("help")
                 .executes(context -> {
                     context.getSource().getSender().sendMessage(command.description());
                     return com.mojang.brigadier.Command.SINGLE_SUCCESS;
-                });
+                }));
     }
 
 }
