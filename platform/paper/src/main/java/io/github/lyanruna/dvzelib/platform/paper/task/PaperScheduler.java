@@ -10,8 +10,8 @@ import java.util.Objects;
 
 public final class PaperScheduler implements Scheduler {
 
-    private Plugin plugin;
-    private BukkitScheduler bukkitScheduler;
+    private final Plugin plugin;
+    private final BukkitScheduler bukkitScheduler;
 
     public PaperScheduler(Plugin plugin) {
         this.plugin = plugin;
