@@ -1,0 +1,7 @@
+name: dvzelib
+version: 1.0.0
+main: io.github.lyanruna.dvzelib.platform.paper.DvzelibPlugin
+description: dvzelib is a library for making Minecraft plugin more easier
+author: Lyanruna
+website: https://github.com/Lyanruna/dvzelib/
+api-version: '26.3'

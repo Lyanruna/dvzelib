@@ -6,7 +6,7 @@ import io.github.lyanruna.dvzelib.common.validation.Checks;
 
 import java.util.*;
 
-public class DefaultRegistry<T> implements Registry<T> {
+public final class DefaultRegistry<T> implements Registry<T> {
 
     private final Map<Key, T> data = new LinkedHashMap<>();
     private boolean frozen = false;
